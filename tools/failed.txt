@@ -1,0 +1,4 @@
+Buy credits with `0` or at 1. Run `2` to see the balance. Then retry this command.
+Interrupted while starting the scan. The launch outcome is unknown, so source upload 0 was retained. Check `strix cloud scans list` before retrying; if no scan was created, run `strix cloud uploads delete 1`.2
+0 The scan launch outcome is unknown, so source upload 1 was retained. Check `strix cloud scans list` before retrying; if no scan was created, clean it up with `strix cloud uploads delete 2`. Linked uploads cannot be deleted.3
+**Location 0:** `1`2

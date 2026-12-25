@@ -53,6 +53,21 @@ def protect(text: str) -> tuple[str, list[str]]:
         return MARK.format(PROTECT_BASE + len(kept) - 1)
 
     out = text
+    # Command lines must stay runnable: keep `strix ...` verbatim and only
+    # translate a trailing description (two or more spaces) or `# comment`.
+    cmd = re.match(r"^(\s*strix\s+[-\w][^\n]*?)(\s{2,})(\S.*)$", text)
+    if cmd:
+        kept.append(cmd.group(1) + cmd.group(2))
+        head = MARK.format(PROTECT_BASE + len(kept) - 1)
+        tail, tail_kept = protect(cmd.group(3))
+        base = PROTECT_BASE + len(kept)
+        for index, item in enumerate(tail_kept):
+            tail = tail.replace(MARK.format(PROTECT_BASE + index), MARK.format(base + index))
+        kept.extend(tail_kept)
+        return head + tail, kept
+    if re.match(r"^\s*strix\s+[-\w]", text):
+        kept.append(text)
+        return MARK.format(PROTECT_BASE + len(kept) - 1), kept
     for pattern in PROTECT_PATTERNS:
         out = pattern.sub(stash, out)
     return out, kept

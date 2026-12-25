@@ -52,6 +52,10 @@ def looks_human(text: str) -> bool:
         return False
     if text.count("{") != text.count("}"):
         return False
+    # Command lines must stay runnable; only aligned help rows (command + 2+
+    # spaces + description) are worth translating.
+    if re.match(r"^\s*strix\s+[-\w]", text) and not re.match(r"^\s*strix\s+[-\w][^\n]*?\s{2,}\S", text):
+        return False
     # needs a space, or be a short capitalised label / trailing ellipsis
     if " " in text:
         return True
@@ -81,8 +85,18 @@ def python_strings(root: Path) -> list[dict]:
 
         def add(text: str, template, node) -> None:
             if template is None:
-                if "\n" in text and len(text) > 400:
-                    # long help blocks: translate line by line so examples survive
+                if "\n" in text:
+                    # multi-line blocks (help texts, epilogs) translate line by line
+                    if len(text) <= 400 and looks_human(text):
+                        out.append(
+                            {
+                                "key": text,
+                                "text": text,
+                                "template": None,
+                                "file": rel,
+                                "line": getattr(node, "lineno", 0),
+                            }
+                        )
                     for line in text.split("\n"):
                         if line.strip() and looks_human(line):
                             add(line, None, node)
