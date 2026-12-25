@@ -30,6 +30,9 @@ def run(cmd: list[str], **kwargs) -> None:
 
 
 def main() -> None:
+    if "-h" in sys.argv[1:] or "--help" in sys.argv[1:]:
+        print(__doc__)
+        return
     if (REPO / ".git").exists():
         run(["git", "-C", str(REPO), "pull", "--ff-only"])
     uv = paths.find_uv()
