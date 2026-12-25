@@ -65,6 +65,7 @@ strix (ランチャー: ~/.local/bin/strix)
 | rich の出力（パネル・ライブ表示など） | `rich.text.Text.append/__init__` と `Console.print` / `Live.update` をフック |
 | 対話 TUI の動的テキスト | TUI バックエンドが IPC へ送る JSON を送信直前に置換 |
 | 対話 TUI の固定ラベル | Go ソースの文字列リテラルを日本語化して再ビルドした `bin/strix-tui.exe` を使用 |
+| Web ビューア（`strix view`）の UI | ビルド済み JS バンドルの文字列を日本語化した `viewer-static/` を `bundle_dir()` 差し替えで配信 |
 | `strix --update` | このリポジトリの `tools/update.py` に差し替え |
 
 翻訳は「既知の文字列（またはプレースホルダ付きテンプレート）に一致したときだけ」置換するため、
@@ -78,30 +79,39 @@ Go TUI バイナリは `bin/tui.json` にビルド時の Strix バージョン�
 ```
 strixja/            実行時パッチ層（ランチャーから読み込む）
   run.py            エントリポイント
-  patches.py        argparse / rich / builtins / TUI ワイヤー / Go バイナリ選択
+  patches.py        argparse / rich / builtins / TUI ワイヤー / Go バイナリ選択 / ビューア差し替え
   store.py          翻訳メモリの読み込みと照合（完全一致＋テンプレート）
   tui_binary.py     日本語版 Go TUI を使うかどうかの判定
-i18n/ja.json        翻訳メモリ（英語 → 日本語）
+  viewer_bundle.py  日本語版 Web ビューアを使うかどうかの判定
+i18n/ja.json        翻訳メモリ（CLI / TUI、英語 → 日本語）
+i18n/ja-viewer.json Web ビューアの翻訳メモリ（任意）
+viewer-static/      Web ビューアの日本語版バンドル（build_viewer.py が生成）
 tools/
   extract.py        Strix ソースから UI 文字列を抽出
   translate.py      DeepL API で翻訳（キャッシュ済みはスキップ）
   patch_go.py       Go TUI ソースの文字列リテラルを日本語に置換
   build_tui.py      置換済みソースを go build して bin/strix-tui.exe に配置
+  extract_viewer.py Web ビューアのソースから UI 文字列を抽出
+  viewer_ja.py      Web ビューアの日本語訳（手書き）
+  build_viewer.py   JS バンドルを置換して viewer-static/ に配置
   prune.py          不要になった翻訳メモリの削除
   update.py         更新＋日本語化の再適用（strix --update の中身）
   paths.py          リポジトリ内パスの共通定義
   check_go_refs.py  Go 側で比較に使われている文字列の検出（誤置換防止）
+  check_viewer_refs.py ビューア文字列の表示コンテキスト判定
   tui_preview.py    Docker なしで TUI だけ起動する確認用スクリプト
 install.py          セットアップスクリプト
 ```
 
 ## 制限事項
 
-- 翻訳は DeepL による機械翻訳です。セキュリティ用語の訳は文脈に合わせて調整してください。
+- CLI / TUI の翻訳は DeepL による機械翻訳、Web ビューアの翻訳は手書きです。セキュリティ用語の訳は文脈に合わせて調整してください。
 - エージェントの出力（LLM が生成した文章）は翻訳対象外です（英語のまま）。
 - `strix cloud` の JSON 出力は機械可読データのため英語のままです。
 - スキャン実行には Docker が必要です（このリポジトリは UI の日本語化のみを担当）。
 - Windows ARM64 前提でビルドしています（Go のビルド対象は windows/arm64 固定）。
+- ビューアの日本語化はビルド済み JS バンドルの文字列置換なので、Strix 本体のアップデートで
+  文字列が変わった場合は `strix --update` で再生成してください（未再生成の間は英語版にフォールバック）。
 
 ## ライセンス / 帰属
 

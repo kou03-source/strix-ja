@@ -158,6 +158,8 @@ def write_launchers() -> None:
 
 def build_tui() -> None:
     run([str(paths.VENV_PY), str(HERE / "tools" / "build_tui.py")])
+    run([str(paths.VENV_PY), str(HERE / "tools" / "extract_viewer.py")])
+    run([str(paths.VENV_PY), str(HERE / "tools" / "build_viewer.py")])
 
 
 def main() -> None:

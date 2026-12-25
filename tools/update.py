@@ -46,6 +46,10 @@ def main() -> None:
         print("DEEPL_API_KEY not set: skipping translation of new strings")
     run([str(VENV_PY), str(HERE / "prune.py")])
     run([str(VENV_PY), str(HERE / "build_tui.py"), str(REPO / "strix" / "interface" / "tui")])
+    # web viewer: the UI strings are translated by hand in tools/viewer_ja.py, so
+    # rebuilding only needs the extractor + bundler (no API key).
+    run([str(VENV_PY), str(HERE / "extract_viewer.py")])
+    run([str(VENV_PY), str(HERE / "build_viewer.py")])
     print("strix-ja: update complete")
 
 

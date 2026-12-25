@@ -220,6 +220,24 @@ def _install(cat: Catalog) -> None:
 
         tui_server.TuiBackendServer._sanitize_wire_value = classmethod(translate_wire)  # type: ignore[assignment]
 
+    # ------------------------------------------- web viewer bundle selection
+    try:
+        from strix.interface.viewer import server as viewer_server
+    except Exception:  # pragma: no cover
+        viewer_server = None  # type: ignore[assignment]
+    if viewer_server is not None:
+        from .viewer_bundle import localized_viewer_dir
+
+        original_bundle_dir = viewer_server.bundle_dir
+
+        def bundle_dir() -> Any:
+            localized = localized_viewer_dir()
+            if localized is not None:
+                return localized
+            return original_bundle_dir()
+
+        viewer_server.bundle_dir = bundle_dir  # type: ignore[assignment]
+
     # ------------------------------------------- Go TUI binary selection
     try:
         from strix.interface.tui import runtime as tui_runtime
