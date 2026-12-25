@@ -1,0 +1,14 @@
+.venv/
+.python/
+.go/
+.go.zip
+.gocache/
+.gopath/
+.strix-src/
+build/
+bin/
+tools/strings.json
+tools/__pycache__/
+__pycache__/
+*.log
+*.pyc
