@@ -14,7 +14,7 @@ CLI と対話メニュー（Go 製 TUI）を日本語化するためのパッチ
 前提：git、[uv](https://docs.astral.sh/uv/)、ネットワーク接続。
 
 ```bash
-git clone https://github.com/<your-account>/strix-ja.git
+git clone https://github.com/kou03-source/strix-ja.git
 cd strix-ja
 python install.py
 ```
